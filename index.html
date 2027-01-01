@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Generator Stiker Jushiji</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header><img src="logo.svg" alt="" width="40" height="40"><h1>Generator stiker Jushiji</h1></header>
+<main>
+<form id="form" autocomplete="off">
+  <section>
+    <h2>Jumlah stiker</h2>
+    <table id="jumlah"></table>
+    <div class="baris"><button type="button" id="samakan" class="kecil">Samakan semua</button><input id="nSama" type="number" min="0" max="9999" value="2" inputmode="numeric" aria-label="Jumlah untuk semua desain"><button type="button" id="kosong" class="kecil akhir">Kosongkan</button></div>
+  </section>
+  <section>
+    <h2>Kertas</h2>
+    <label class="penuh">Ukuran<select id="kertas"></select></label>
+    <div class="dua" id="khusus" hidden><label>Lebar (mm)<input id="kw" type="number" min="60" max="1500" step="any" value="320"></label><label>Tinggi (mm)<input id="kh" type="number" min="60" max="1500" step="any" value="480"></label></div>
+    <div class="dua"><label>Tepi kosong (mm)<input id="margin" type="number" min="0" max="50" step="0.5" value="10"></label><label>Jarak stiker (mm)<input id="jarak" type="number" min="0" max="20" step="0.5" value="3"></label></div>
+  </section>
+  <section>
+    <label class="cek"><input id="isi" type="checkbox" checked><span>Penuhi sisa ruang<small>Celah kosong diisi stiker tambahan dari desain yang kamu pilih.</small></span></label>
+    <label class="cek"><input id="putar" type="checkbox" checked><span>Boleh diputar 90°<small>Biasanya membuat susunan lebih padat.</small></span></label>
+  </section>
+</form>
+<div id="hasil">
+  <div class="atas">
+    <p id="status" role="status" aria-live="polite"></p>
+    <button id="unduh" disabled>Unduh PDF</button>
+  </div>
+  <div id="kanvas"></div>
+  <nav id="halaman" hidden><button type="button" id="mundur" aria-label="Lembar sebelumnya">&#8592;</button><span id="no"></span><button type="button" id="maju" aria-label="Lembar berikutnya">&#8594;</button></nav>
+  <div id="rinci"></div>
+  <p class="catatan">Warna di pratinjau hanya penanda varian. Di PDF, latar stiker bening dan tinta putih tampil abu-abu. Cetak pada skala 100%.</p>
+</div>
+</main>
+<script src="desain.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body>
+</html>
