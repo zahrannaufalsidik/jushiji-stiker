@@ -2,13 +2,24 @@ const $ = s => document.querySelector(s), MM = 72 / 25.4, NS = 'http://www.w3.or
 const UKURAN = [['50ml', '50 ml'], ['150ml', '150 ml'], ['250ml', '250 ml'], ['1liter', '1 liter']];
 const VARIAN = [['sunny-glow', 'Sunny Glow', '#f59a1b'], ['breezy-fit', 'Breezy Fit', '#7db249'], ['bloomy-hydrate', 'Bloomy Hydrate', '#f47c7c']];
 const KERTAS = [['A3+ (325 x 485 mm)', 325, 485, 'A3plus', 12.5, 17.5], ['A3+ (320 x 480 mm)', 320, 480, 'A3plus', 10, 15], ['A3 (297 x 420 mm)', 297, 420, 'A3'], ['A4 (210 x 297 mm)', 210, 297, 'A4'], ['A2 (420 x 594 mm)', 420, 594, 'A2'], ['B2 (500 x 707 mm)', 500, 707, 'B2'], ['Ukuran sendiri', 0, 0, '']];
+const FORMAT = [['lapis', 'Satu PDF berlapis'], ['dua', 'PDF dua halaman: gambar, garis potong'], ['pisah', 'File terpisah per tinta']];
+// dari halaman tiap percetakan, dibaca Januari 2027
+const TEMPAT = [
+  ['umum', 'Belum tahu', { format: 'lapis', spot: 'White', kertas: 0 }, 'Setelan yang paling umum. Tanyakan dulu format yang mereka minta.'],
+  ['extra', 'Extra Print (Jakarta)', { format: 'dua', spot: 'White', kertas: 0 }, 'PDF dua halaman, area cetak 30 x 45 cm. Pilih layanan yang memakai tinta putih, dan tanyakan cara menandai putihnya ke CS.'],
+  ['toedjoe', 'Toedjoe Sinar (Samarinda)', { format: 'lapis', spot: 'WHITE', kertas: 0 }, 'PDF vektor dengan layer khusus bernama WHITE. Pilih produk "print UV tinta putih". Ukuran area cetaknya tidak disebut, jadi tanyakan dulu.'],
+  ['uprint', 'Uprint.id', { format: 'lapis', spot: 'White', kertas: 0 }, 'PDF vektor dengan layer khusus untuk putih dan garis potong. Ukuran area cetaknya tidak disebut, jadi tanyakan dulu.'],
+  ['roland', 'Percetakan dengan mesin Roland', { format: 'lapis', spot: 'RDG_WHITE', kertas: 0 }, 'Nama warna mengikuti mesin Roland: RDG_WHITE dan CutContour.'],
+  ['sendiri', 'Atur sendiri', null, 'Isi format, nama warna putih, dan kertas sesuai permintaan percetakan.']];
 const angka = (v, d = 0) => v.toLocaleString('id-ID', { maximumFractionDigits: d });
 
 // ---------- isian ----------
 $('#jumlah').innerHTML = `<thead><tr><th></th>${UKURAN.map(u => `<th scope="col">${u[1]}</th>`).join('')}</tr></thead><tbody>${VARIAN.map(v => `<tr><th scope="row"><div class="nama"><span class="titik" style="background:${v[2]}"></span>${v[1]}</div></th>${UKURAN.map(u => `<td><input type="number" min="0" max="9999" step="1" inputmode="numeric" value="2" data-u="${u[0]}" data-v="${v[0]}" aria-label="${v[1]} ${u[1]}"></td>`).join('')}</tr>`).join('')}</tbody>`;
 $('#kertas').innerHTML = KERTAS.map((k, i) => `<option value="${i}">${k[0]}</option>`).join('');
-const kolom = [...document.querySelectorAll('#jumlah input')], lain = ['kertas', 'kw', 'kh', 'mx', 'my', 'jarak', 'isi', 'putar', 'spot'].map(i => $('#' + i));
-const KUNCI = 'jushiji-stiker-2';
+$('#tempat').innerHTML = TEMPAT.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('');
+$('#format').innerHTML = FORMAT.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('');
+const kolom = [...document.querySelectorAll('#jumlah input')], lain = ['kertas', 'kw', 'kh', 'mx', 'my', 'jarak', 'isi', 'putar', 'spot', 'tempat', 'format'].map(i => $('#' + i));
+const KUNCI = 'jushiji-stiker-3';
 try { const s = JSON.parse(localStorage.getItem(KUNCI)); if (s) { kolom.forEach((k, i) => k.value = s.q[i] ?? 0); lain.forEach((k, i) => { if (s.o[i] != null) k.type === 'checkbox' ? k.checked = s.o[i] : k.value = s.o[i]; }); } } catch { }
 if (!$('#kertas').value) $('#kertas').value = 0;
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify({ q: kolom.map(k => k.value), o: lain.map(k => k.type === 'checkbox' ? k.checked : k.value) })); } catch { } };
@@ -23,14 +34,14 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 let pekerja, id = 0, hasil = null, hal = 0, tunda;
 function jalankan(opsi, cb) {
   const n = ++id; if (pekerja) pekerja.terminate();
-  pekerja = new Worker('pekerja.js?v=2');
+  pekerja = new Worker('pekerja.js?v=3');
   pekerja.onmessage = e => { if (e.data.id === n && n === id) cb(e.data.r); };
   pekerja.onerror = () => { if (n === id) cb({ galat: 'rusak' }); };
   pekerja.postMessage({ id: n, opsi });
 }
 function berhenti(teks, salah) { id++; if (pekerja) pekerja.terminate(); hasil = null; $('#kanvas').innerHTML = ''; $('#kanvas').className = ''; $('#rinci').innerHTML = ''; $('#halaman').hidden = true; $('#unduh').disabled = true; $('#status').textContent = teks; $('#status').className = salah ? 'salah' : ''; }
 function hitung() {
-  const k = KERTAS[$('#kertas').value]; $('#khusus').hidden = !!k[1]; simpan();
+  const k = KERTAS[$('#kertas').value]; $('#khusus').hidden = !!k[1]; $('#infoTempat').textContent = TEMPAT.find(t => t[0] === $('#tempat').value)[3]; simpan();
   const cek = [$('#spot'), ...kolom, $('#mx'), $('#my'), $('#jarak'), ...(k[1] ? [] : [$('#kw'), $('#kh')])].find(x => !x.checkValidity() || (!kolom.includes(x) && x.value.trim() === ''));
   if (cek === $('#spot')) return berhenti('Nama warna tinta putih: pakai huruf, angka, spasi, _ atau -.', true);
   if (cek) return berhenti(`${cek.getAttribute('aria-label') || cek.parentNode.firstChild.textContent}: isi angka ${cek.min} sampai ${cek.max}.`, true);
@@ -48,7 +59,7 @@ function hitung() {
     const dapat = {}, antre = {}, giliran = {};
     UKURAN.forEach(([u]) => { dapat[u] = {}; antre[u] = VARIAN.flatMap(([v]) => Array(minta[u][v]).fill(v)); giliran[u] = VARIAN.map(v => v[0]).filter(v => minta[u][v]); });
     const lembar = r.lembar.map(L => L.map(p => { const u = UKURAN[p.i][0]; let v = antre[u].shift(); if (!v) { v = giliran[u].shift(); giliran[u].push(v); } dapat[u][v] = (dapat[u][v] || 0) + 1; return { u, v, x: p.x, y: p.y, w: p.w, h: p.h, r: p.r }; }));
-    hasil = { lembar, W, H, mx, my, jarak, dapat, spot: $('#spot').value.trim(), nama: k[3] || `${W}x${H}mm` }; hal = 0;
+    hasil = { lembar, W, H, mx, my, jarak, dapat, spot: $('#spot').value.trim(), format: $('#format').value, nama: k[3] || `${W}x${H}mm` }; hal = 0;
     const total = lembar.reduce((s, L) => s + L.length, 0);
     $('#status').textContent = `${angka(lembar.length)} lembar, ${angka(total)} stiker, ruang terisi ${angka(r.terpakai * 100)}%`;
     $('#unduh').disabled = false; $('#kanvas').className = ''; gambar(); rinci(minta, dapat);
@@ -64,14 +75,21 @@ function rinci(minta, dapat) {
 }
 function catatan(h) {
   const isi = UKURAN.flatMap(([u, n]) => VARIAN.filter(([v]) => h.dapat[u][v]).map(([v, m]) => `- ${m} ${n} (${DESAIN[u].w} x ${DESAIN[u].h} mm): ${h.dapat[u][v]} pcs`));
-  return ['CATATAN CETAK STIKER JUSHIJI', '', `Kertas  : ${h.W} x ${h.H} mm, ${h.lembar.length} lembar, satu halaman PDF = satu lembar (kecuali file 5)`, 'Bahan   : stiker bening (transparan), tahan air dan tahan dingin', 'Skala   : 100%, jangan "fit to page"', 'Cetak   : di permukaan atas, tidak dicerminkan', 'Urutan  : tinta putih dulu, lalu warna CMYK di atasnya', 'Potong  : kiss cut mengikuti garis potong, sudut bulat radius 4 mm', `Area cetak ${angka(h.W - 2 * h.mx, 1)} x ${angka(h.H - 2 * h.my, 1)} mm (tepi kiri-kanan ${angka(h.mx, 1)} mm, atas-bawah ${angka(h.my, 1)} mm), jarak antar stiker ${angka(h.jarak, 1)} mm`, '',
-    'ISI PAKET', '1-lengkap-berlapis.pdf', `   Satu file dengan tiga lapisan: tinta putih (spot "${h.spot}"), warna CMYK, garis potong (spot "CutContour").`, '   Tinta putih tampil ABU-ABU di layar supaya terlihat. Hasil cetaknya harus PUTIH.',
-    '2-tinta-putih-K100.pdf', '   Hanya area tinta putih, ditandai hitam K100. Semua yang hitam dicetak PUTIH solid.', '3-warna-logo-CMYK.pdf', '   Hanya warna logo, C78 M5 Y20 K0.', '4-garis-potong.pdf', '   Hanya jalur pisau, vektor. JANGAN DICETAK.', '5-dua-halaman-gambar-lalu-potong.pdf', `   Halaman ganjil gambar (tinta putih spot "${h.spot}" dan CMYK), halaman genap garis potong di posisi yang sama.`, 'contoh-hasil-JANGAN-DICETAK.pdf', '   Gambaran hasil setelah ditempel di kemasan berisi jus.', '',
-    'Pakai SALAH SATU: file 1, atau file 2 + 3 + 4, atau file 5.', 'Ukuran halaman dan posisinya sama persis.', 'Semua teks sudah menjadi kurva. Latar stiker bening sampai tepi, jadi tidak ada gambar di area bleed.', '',
+  const putih = `   Tinta putih memakai spot color "${h.spot}". Di layar tampil ABU-ABU supaya terlihat, hasil cetaknya harus PUTIH.`, potong = '   Garis potong memakai spot color "CutContour". Hanya jalur pisau, JANGAN DICETAK.';
+  const file = {
+    lapis: ['CETAK-berlapis.pdf', `   Satu halaman = satu lembar. Tiga layer: "${h.spot}", "CMYK", "CutContour".`, putih, potong],
+    dua: ['CETAK-dua-halaman.pdf', '   Halaman ganjil = gambar, halaman genap = garis potong, posisinya sama persis.', putih, potong],
+    pisah: ['CETAK-1-tinta-putih-K100.pdf', '   Area tinta putih, ditandai hitam K100. Semua yang hitam dicetak PUTIH solid.', 'CETAK-2-warna-CMYK.pdf', '   Warna logo, C78 M5 Y20 K0.', 'CETAK-3-garis-potong.pdf', potong, '   Ukuran halaman dan posisi ketiga file sama persis.']
+  }[h.format];
+  return ['CATATAN CETAK STIKER JUSHIJI', '', `Kertas  : ${h.W} x ${h.H} mm, ${h.lembar.length} lembar`, `Area    : ${angka(h.W - 2 * h.mx, 1)} x ${angka(h.H - 2 * h.my, 1)} mm, jarak antar stiker ${angka(h.jarak, 1)} mm`, 'Bahan   : stiker bening (transparan), tahan air dan tahan dingin', 'Skala   : 100%, jangan "fit to page"', 'Cetak   : di permukaan atas, tidak dicerminkan', 'Urutan  : tinta putih dulu, lalu warna CMYK di atasnya', 'Potong  : kiss cut mengikuti garis potong, sudut bulat radius 4 mm', '',
+    'FILE', ...file, 'contoh-hasil-JANGAN-DICETAK.pdf', '   Gambaran hasil setelah ditempel di kemasan berisi jus.', '', 'Semua teks sudah menjadi kurva. Latar stiker bening sampai tepi, jadi tidak ada gambar di area bleed.', '',
     'JUMLAH', ...isi, '', 'MOHON DICEK', '- Apakah nama spot color tinta putih sudah sesuai mesin.', '- Apakah tepi kosong cukup untuk tanda posisi mesin potong.', '- Garis halus logo di stiker 50, 150, dan 250 ml: sebagian tebalnya sekitar 0,1 mm atau kurang.', '- Cetak satu lembar uji dulu sebelum cetak banyak.', ''].join('\r\n');
 }
 const ubah = () => { clearTimeout(tunda); tunda = setTimeout(hitung, 350); };
-$('#kertas').addEventListener('input', () => { const k = KERTAS[$('#kertas').value]; if (k[1]) { $('#mx').value = k[4] ?? 10; $('#my').value = k[5] ?? 10; } });
+const tepi = () => { const k = KERTAS[$('#kertas').value]; if (k[1]) { $('#mx').value = k[4] ?? 10; $('#my').value = k[5] ?? 10; } };
+$('#kertas').addEventListener('input', tepi);
+$('#tempat').addEventListener('input', () => { const a = TEMPAT.find(t => t[0] === $('#tempat').value)[2]; if (a) { for (const i in a) $('#' + i).value = a[i]; $('#jarak').value = 3; tepi(); } });
+for (const i of ['format', 'spot', 'kertas', 'kw', 'kh', 'mx', 'my', 'jarak']) $('#' + i).addEventListener('input', () => { $('#tempat').value = 'sendiri'; });
 $('#form').addEventListener('input', e => { if (e.target.id !== 'nSama') ubah(); });
 $('#form').addEventListener('submit', e => { e.preventDefault(); hitung(); });
 kolom.forEach(k => k.addEventListener('focus', () => k.select()));
@@ -82,11 +100,12 @@ $('#unduh').onclick = async () => {
   const b = $('#unduh'), h = hasil; b.disabled = true; b.textContent = 'Menyiapkan…';
   try {
     const nama = `stiker-jushiji-${h.nama}-${h.lembar.length}-lembar`, berkas = [];
-    for (const [f, mode] of [['1-lengkap-berlapis', 'lengkap'], ['2-tinta-putih-K100', 'putih'], ['3-warna-logo-CMYK', 'warna'], ['4-garis-potong', 'potong'], ['5-dua-halaman-gambar-lalu-potong', 'dua'], ['contoh-hasil-JANGAN-DICETAK', 'pratinjau']]) berkas.push([`${nama}/${f}.pdf`, await buatPDF(DESAIN, h.lembar, h.W, h.H, `${nama} ${mode}`, mode, h.spot)]);
+    const daftar = { lapis: [['CETAK-berlapis', 'lengkap']], dua: [['CETAK-dua-halaman', 'dua']], pisah: [['CETAK-1-tinta-putih-K100', 'putih'], ['CETAK-2-warna-CMYK', 'warna'], ['CETAK-3-garis-potong', 'potong']] }[h.format];
+    for (const [f, mode] of [...daftar, ['contoh-hasil-JANGAN-DICETAK', 'pratinjau']]) berkas.push([`${nama}/${f}.pdf`, await buatPDF(DESAIN, h.lembar, h.W, h.H, `${nama} ${mode}`, mode, h.spot)]);
     berkas.push([`${nama}/BACA-DULU-catatan-percetakan.txt`, new Blob([catatan(h)], { type: 'text/plain' })]);
     const a = document.createElement('a'); a.href = URL.createObjectURL(await buatZIP(berkas)); a.download = nama + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
-  catch (e) { console.error(e); $('#status').textContent = 'Paket cetak gagal dibuat. Coba perbarui browser kamu.'; $('#status').className = 'salah'; }
-  b.textContent = 'Unduh paket cetak'; b.disabled = !hasil;
+  catch (e) { console.error(e); $('#status').textContent = 'File cetak gagal dibuat. Coba perbarui browser kamu.'; $('#status').className = 'salah'; }
+  b.textContent = 'Unduh file cetak'; b.disabled = !hasil;
 };
 hitung();

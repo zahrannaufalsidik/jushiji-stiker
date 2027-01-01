@@ -23,7 +23,7 @@
     const putih = spotPutih && tambah(`[/Separation /${namaSpot} /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 0 0 0.35] /N 1 >>]`);
     const potong = !['putih', 'warna', 'pratinjau'].includes(mode) && tambah('[/Separation /CutContour /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 1 0 0] /N 1 >>]');
     const gs = spotPutih && tambah('<< /Type /ExtGState /OP true /op true /OPM 1 >>');
-    const lap = (penuh ? ['Tinta putih', 'Warna CMYK', 'Garis potong'] : []).map(n => tambah(`<< /Type /OCG /Name (${n}) >>`));
+    const lap = (penuh ? [spot, 'CMYK', 'CutContour'] : []).map(n => tambah(`<< /Type /OCG /Name (${n}) >>`));
     const resGS = gs ? ` /ExtGState << /G0 ${gs} 0 R >>` : '', resW = `<<${putih ? ` /ColorSpace << /White ${putih} 0 R >>` : ''}${resGS} >>`, resK = `<<${potong ? ` /ColorSpace << /CutContour ${potong} 0 R >>` : ''}${resGS} >>`;
     const form = {}, bentuk = async (k, u, isi) => form[k] ??= tambah(await aliran(`/Type /XObject /Subtype /Form /BBox [-1 -1 ${N(D[u].w * MM + 1)} ${N(D[u].h * MM + 1)}] /Resources ${k[0] === 'K' ? resK : k[0] === 'W' ? resW : `<<${resGS} >>`}`, isi));
     const kids = [];

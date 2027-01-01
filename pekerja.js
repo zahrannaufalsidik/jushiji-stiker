@@ -1,2 +1,2 @@
-importScripts('susun.js?v=2');
+importScripts('susun.js?v=3');
 onmessage = e => { let r; try { r = susun(e.data.opsi); } catch (x) { r = { galat: 'rusak', pesan: String(x) }; } postMessage({ id: e.data.id, r }); };

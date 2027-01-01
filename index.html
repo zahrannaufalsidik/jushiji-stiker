@@ -8,7 +8,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="gaya.css?v=2">
+<link rel="stylesheet" href="gaya.css?v=3">
 </head>
 <body>
 <header><img src="logo.svg" alt="" width="40" height="40"><h1>Generator stiker Jushiji</h1></header>
@@ -18,6 +18,13 @@
     <h2>Jumlah stiker</h2>
     <table id="jumlah"></table>
     <div class="baris"><button type="button" id="samakan" class="kecil">Samakan semua</button><input id="nSama" type="number" min="0" max="9999" value="2" inputmode="numeric" aria-label="Jumlah untuk semua desain"><button type="button" id="kosong" class="kecil akhir">Kosongkan</button></div>
+  </section>
+  <section>
+    <h2>Percetakan</h2>
+    <label class="penuh">Cetak di mana<select id="tempat"></select></label>
+    <small class="bawah" id="infoTempat"></small>
+    <label class="penuh jeda">Format file<select id="format"></select></label>
+    <label class="penuh jeda">Nama warna tinta putih<input id="spot" type="text" value="White" maxlength="30" required pattern="[A-Za-z0-9 _\-]+" spellcheck="false"></label>
   </section>
   <section>
     <h2>Kertas</h2>
@@ -31,23 +38,18 @@
     <label class="cek"><input id="isi" type="checkbox"><span>Penuhi sisa ruang<small>Celah kosong diisi stiker tambahan dari desain yang kamu pilih.</small></span></label>
     <label class="cek"><input id="putar" type="checkbox" checked><span>Boleh diputar 90°<small>Biasanya membuat susunan lebih padat.</small></span></label>
   </section>
-  <section>
-    <label class="penuh">Nama warna tinta putih<input id="spot" type="text" list="spotlist" value="White" maxlength="30" required pattern="[A-Za-z0-9 _\-]+" spellcheck="false"></label>
-    <datalist id="spotlist"><option value="White"><option value="RDG_WHITE"><option value="Spot1"></datalist>
-    <small class="bawah">Biarkan White kalau percetakan tidak meminta nama lain. Mesin Roland biasanya memakai RDG_WHITE.</small>
-  </section>
 </form>
 <div id="hasil">
   <div class="atas">
     <p id="status" role="status" aria-live="polite"></p>
-    <button id="unduh" disabled>Unduh paket cetak</button>
+    <button id="unduh" disabled>Unduh file cetak</button>
   </div>
   <div id="kanvas"></div>
   <nav id="halaman" hidden><button type="button" id="mundur" aria-label="Lembar sebelumnya">&#8592;</button><span id="no"></span><button type="button" id="maju" aria-label="Lembar berikutnya">&#8594;</button></nav>
   <div id="rinci"></div>
-  <p class="catatan">Warna di pratinjau hanya penanda varian. Paket cetak berisi PDF lengkap, file terpisah untuk tinta putih, warna, dan garis potong, contoh hasil, serta catatan untuk percetakan.</p>
+  <p class="catatan">Warna di pratinjau hanya penanda varian. Hasil unduhan berisi file cetak sesuai format yang dipilih, contoh hasil, dan catatan untuk percetakan.</p>
 </div>
 </main>
-<script src="desain.js?v=2"></script><script src="pdf.js?v=2"></script><script src="app.js?v=2"></script>
+<script src="desain.js?v=3"></script><script src="pdf.js?v=3"></script><script src="app.js?v=3"></script>
 </body>
 </html>
