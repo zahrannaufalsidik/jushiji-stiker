@@ -82,9 +82,9 @@
 
   // ---------- pemecah utama ----------
   function susun(opsi) {
-    const { ukuran, butuh, W, H, margin, jarak, putar, isi } = opsi, waktu = opsi.waktu || 2200, maksLembar = opsi.maksLembar || 500;
+    const { ukuran, butuh, W, H, mx, my, jarak, putar, isi } = opsi, waktu = opsi.waktu || 2200, maksLembar = opsi.maksLembar || 500;
     const t0 = Date.now(), lewat = f => Date.now() - t0 > waktu * f, rnd = acak(7);
-    const PW = W - 2 * margin + jarak, PH = H - 2 * margin + jarak, n = ukuran.length;
+    const PW = W - 2 * mx + jarak, PH = H - 2 * my + jarak, n = ukuran.length;
     const tipe = ukuran.map(u => { const w = u.w + jarak, h = u.h + jarak, a = [[w, h, 0]]; if (putar && w !== h) a.push([h, w, 1]); return { luas: u.w * u.h, arah: a.filter(q => q[0] <= PW + EPS && q[1] <= PH + EPS) }; });
     const takMuat = ukuran.map((u, i) => i).filter(i => butuh[i] > 0 && !tipe[i].arah.length);
     if (takMuat.length) return { galat: 'takmuat', takMuat };
@@ -160,8 +160,8 @@
       }
       best[best.length - 1] = t;
     }
-    const lembar = best.map(L => L.map(p => ({ i: p.i, x: p.x + margin, y: p.y + margin, r: p.r, w: p.w - jarak, h: p.h - jarak })).sort((a, b) => a.y - b.y || a.x - b.x));
-    return { lembar, terpakai: best.reduce((s, L) => s + luas(L), 0) / (best.length * (W - 2 * margin) * (H - 2 * margin)) };
+    const lembar = best.map(L => L.map(p => ({ i: p.i, x: p.x + mx, y: p.y + my, r: p.r, w: p.w - jarak, h: p.h - jarak })).sort((a, b) => a.y - b.y || a.x - b.x));
+    return { lembar, terpakai: best.reduce((s, L) => s + luas(L), 0) / (best.length * (W - 2 * mx) * (H - 2 * my)) };
   }
   root.susun = susun;
   if (typeof module !== 'undefined') module.exports = susun;
