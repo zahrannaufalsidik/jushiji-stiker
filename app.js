@@ -2,24 +2,19 @@ const $ = s => document.querySelector(s), MM = 72 / 25.4, NS = 'http://www.w3.or
 const UKURAN = [['50ml', '50 ml'], ['150ml', '150 ml'], ['250ml', '250 ml'], ['1liter', '1 liter']];
 const VARIAN = [['sunny-glow', 'Sunny Glow', '#f59a1b'], ['breezy-fit', 'Breezy Fit', '#7db249'], ['bloomy-hydrate', 'Bloomy Hydrate', '#f47c7c']];
 const KERTAS = [['A3+ (325 x 485 mm)', 325, 485, 'A3plus', 12.5, 17.5], ['A3+ (320 x 480 mm)', 320, 480, 'A3plus', 10, 15], ['A3 (297 x 420 mm)', 297, 420, 'A3'], ['A4 (210 x 297 mm)', 210, 297, 'A4'], ['A2 (420 x 594 mm)', 420, 594, 'A2'], ['B2 (500 x 707 mm)', 500, 707, 'B2'], ['Ukuran sendiri', 0, 0, '']];
-const FORMAT = [['lapis', 'PDF berlapis (paling umum)'], ['dua', 'PDF dua halaman (gambar, garis potong)'], ['pisah', 'PDF terpisah (putih, warna, potong)'], ['png', 'PNG transparan 600 DPI']], MAKS_PNG = 20;
-// dari halaman tiap percetakan, dibaca Januari 2027
-const TEMPAT = [
-  ['umum', 'Belum tahu', { format: 'lapis', spot: 'White', kertas: 0 }, 'Setelan yang paling umum. Tanyakan dulu format yang mereka minta.'],
-  ['extra', 'Extra Print (Jakarta)', { format: 'dua', spot: 'White', kertas: 0 }, 'PDF dua halaman, area cetak 30 x 45 cm. Pilih layanan yang memakai tinta putih, dan tanyakan cara menandai putihnya ke CS.'],
-  ['toedjoe', 'Toedjoe Sinar (Samarinda)', { format: 'lapis', spot: 'WHITE', kertas: 0 }, 'PDF vektor dengan layer khusus bernama WHITE. Pilih produk "print UV tinta putih". Ukuran area cetaknya tidak disebut, jadi tanyakan dulu.'],
-  ['uprint', 'Uprint.id', { format: 'lapis', spot: 'White', kertas: 0 }, 'PDF vektor dengan layer khusus untuk putih dan garis potong. Ukuran area cetaknya tidak disebut, jadi tanyakan dulu.'],
-  ['roland', 'Percetakan dengan mesin Roland', { format: 'lapis', spot: 'RDG_WHITE', kertas: 0 }, 'Nama warna mengikuti mesin Roland: RDG_WHITE dan CutContour.'],
-  ['sendiri', 'Atur sendiri', null, 'Isi nama warna putih, kertas, dan pilihan ekspor sesuai permintaan percetakan.']];
+const MAKS_PNG = 20, SPOT = 'White', FORMAT = [
+  ['lapis', 'PDF berlapis', 'Putih, warna, dan garis potong dalam satu file. Paling umum.'],
+  ['dua', 'PDF dua halaman', 'Halaman 1 gambar, halaman 2 garis potong.'],
+  ['pisah', 'PDF terpisah', 'Tiga file: putih, warna, dan garis potong.'],
+  ['png', 'PNG transparan', '600 DPI, garis potongnya tetap PDF.']];
 const angka = (v, d = 0) => v.toLocaleString('id-ID', { maximumFractionDigits: d });
 
 // ---------- isian ----------
-$('#jumlah').innerHTML = `<thead><tr><th></th>${UKURAN.map(u => `<th scope="col">${u[1]}</th>`).join('')}</tr></thead><tbody>${VARIAN.map(v => `<tr><th scope="row"><div class="nama"><span class="titik" style="background:${v[2]}"></span>${v[1]}</div></th>${UKURAN.map(u => `<td><input type="number" min="0" max="9999" step="1" inputmode="numeric" value="2" data-u="${u[0]}" data-v="${v[0]}" aria-label="${v[1]} ${u[1]}"></td>`).join('')}</tr>`).join('')}</tbody>`;
+$('#jumlah').innerHTML = `<thead><tr><th></th>${UKURAN.map(u => `<th scope="col">${u[1]}</th>`).join('')}</tr></thead><tbody>${VARIAN.map(v => `<tr><th scope="row"><div class="nama"><span class="titik" style="background:${v[2]}"></span>${v[1]}</div></th>${UKURAN.map(u => `<td><div class="angka"><input type="number" min="0" max="9999" step="1" inputmode="numeric" value="2" data-u="${u[0]}" data-v="${v[0]}" aria-label="${v[1]} ${u[1]}"><span><button type="button" tabindex="-1" data-d="1" aria-label="Tambah ${v[1]} ${u[1]}"></button><button type="button" tabindex="-1" data-d="-1" aria-label="Kurangi ${v[1]} ${u[1]}"></button></span></div></td>`).join('')}</tr>`).join('')}</tbody>`;
 $('#kertas').innerHTML = KERTAS.map((k, i) => `<option value="${i}">${k[0]}</option>`).join('');
-$('#tempat').innerHTML = TEMPAT.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('');
-$('#format').innerHTML = FORMAT.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('');
-const kolom = [...document.querySelectorAll('#jumlah input')], lain = ['kertas', 'kw', 'kh', 'mx', 'my', 'jarak', 'isi', 'putar', 'spot', 'tempat', 'format'].map(i => $('#' + i));
-const KUNCI = 'jushiji-stiker-3';
+$('#menu').innerHTML = FORMAT.map(f => `<button type="button" data-f="${f[0]}">${f[1]}<small>${f[2]}</small></button>`).join('');
+const kolom = [...document.querySelectorAll('#jumlah input')], lain = ['kertas', 'kw', 'kh', 'mx', 'my', 'jarak', 'isi', 'putar'].map(i => $('#' + i));
+const KUNCI = 'jushiji-stiker-4';
 try { const s = JSON.parse(localStorage.getItem(KUNCI)); if (s) { kolom.forEach((k, i) => k.value = s.q[i] ?? 0); lain.forEach((k, i) => { if (s.o[i] != null) k.type === 'checkbox' ? k.checked = s.o[i] : k.value = s.o[i]; }); } } catch { }
 if (!$('#kertas').value) $('#kertas').value = 0;
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify({ q: kolom.map(k => k.value), o: lain.map(k => k.type === 'checkbox' ? k.checked : k.value) })); } catch { } };
@@ -34,16 +29,15 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 let pekerja, id = 0, hasil = null, hal = 0, tunda;
 function jalankan(opsi, cb) {
   const n = ++id; if (pekerja) pekerja.terminate();
-  pekerja = new Worker('pekerja.js?v=4');
+  pekerja = new Worker('pekerja.js?v=5');
   pekerja.onmessage = e => { if (e.data.id === n && n === id) cb(e.data.r); };
   pekerja.onerror = () => { if (n === id) cb({ galat: 'rusak' }); };
   pekerja.postMessage({ id: n, opsi });
 }
-function berhenti(teks, salah) { id++; if (pekerja) pekerja.terminate(); hasil = null; $('#kanvas').innerHTML = ''; $('#kanvas').className = ''; $('#rinci').innerHTML = ''; $('#halaman').hidden = true; $('#unduh').disabled = true; $('#status').textContent = teks; $('#status').className = salah ? 'salah' : ''; }
+function berhenti(teks, salah) { id++; if (pekerja) pekerja.terminate(); hasil = null; $('#kanvas').innerHTML = ''; $('#kanvas').className = ''; $('#rinci').innerHTML = ''; $('#halaman').hidden = true; $('#unduh').disabled = true; $('#menu').hidden = true; $('#status').textContent = teks; $('#status').className = salah ? 'salah' : ''; }
 function hitung() {
-  const k = KERTAS[$('#kertas').value]; $('#khusus').hidden = !!k[1]; $('#infoTempat').textContent = TEMPAT.find(t => t[0] === $('#tempat').value)[3]; simpan();
-  const cek = [$('#spot'), ...kolom, $('#mx'), $('#my'), $('#jarak'), ...(k[1] ? [] : [$('#kw'), $('#kh')])].find(x => !x.checkValidity() || (!kolom.includes(x) && x.value.trim() === ''));
-  if (cek === $('#spot')) return berhenti('Nama warna tinta putih: pakai huruf, angka, spasi, _ atau -.', true);
+  const k = KERTAS[$('#kertas').value]; $('#khusus').hidden = !!k[1]; simpan();
+  const cek = [...kolom, $('#mx'), $('#my'), $('#jarak'), ...(k[1] ? [] : [$('#kw'), $('#kh')])].find(x => !x.checkValidity() || (!kolom.includes(x) && x.value.trim() === ''));
   if (cek) return berhenti(`${cek.getAttribute('aria-label') || cek.parentNode.firstChild.textContent}: isi angka ${cek.min} sampai ${cek.max}.`, true);
   const W = k[1] || +$('#kw').value, H = k[2] || +$('#kh').value, mx = +$('#mx').value, my = +$('#my').value, jarak = +$('#jarak').value;
   $('#area').textContent = `Area cetak ${angka(W - 2 * mx, 1)} x ${angka(H - 2 * my, 1)} mm.`;
@@ -59,7 +53,7 @@ function hitung() {
     const dapat = {}, antre = {}, giliran = {};
     UKURAN.forEach(([u]) => { dapat[u] = {}; antre[u] = VARIAN.flatMap(([v]) => Array(minta[u][v]).fill(v)); giliran[u] = VARIAN.map(v => v[0]).filter(v => minta[u][v]); });
     const lembar = r.lembar.map(L => L.map(p => { const u = UKURAN[p.i][0]; let v = antre[u].shift(); if (!v) { v = giliran[u].shift(); giliran[u].push(v); } dapat[u][v] = (dapat[u][v] || 0) + 1; return { u, v, x: p.x, y: p.y, w: p.w, h: p.h, r: p.r }; }));
-    hasil = { lembar, W, H, mx, my, jarak, dapat, spot: $('#spot').value.trim(), format: $('#format').value, nama: k[3] || `${W}x${H}mm` }; hal = 0;
+    hasil = { lembar, W, H, mx, my, jarak, dapat, spot: SPOT, nama: k[3] || `${W}x${H}mm` }; hal = 0;
     const total = lembar.reduce((s, L) => s + L.length, 0);
     $('#status').textContent = `${angka(lembar.length)} lembar, ${angka(total)} stiker, ruang terisi ${angka(r.terpakai * 100)}%`;
     $('#unduh').disabled = false; $('#kanvas').className = ''; gambar(); rinci(minta, dapat);
@@ -89,21 +83,34 @@ function catatan(h) {
 const ubah = () => { clearTimeout(tunda); tunda = setTimeout(hitung, 350); };
 const tepi = () => { const k = KERTAS[$('#kertas').value]; if (k[1]) { $('#mx').value = k[4] ?? 10; $('#my').value = k[5] ?? 10; } };
 $('#kertas').addEventListener('input', tepi);
-$('#tempat').addEventListener('input', () => { const a = TEMPAT.find(t => t[0] === $('#tempat').value)[2]; if (a) { for (const i in a) $('#' + i).value = a[i]; $('#jarak').value = 3; tepi(); } });
-for (const i of ['format', 'spot', 'kertas', 'kw', 'kh', 'mx', 'my', 'jarak']) $('#' + i).addEventListener('input', () => { $('#tempat').value = 'sendiri'; });
-$('#format').addEventListener('input', () => { $('#infoTempat').textContent = TEMPAT.find(t => t[0] === 'sendiri')[3]; simpan(); });
 $('#form').addEventListener('input', e => { if (e.target.id !== 'nSama') ubah(); });
 $('#form').addEventListener('submit', e => { e.preventDefault(); hitung(); });
 kolom.forEach(k => k.addEventListener('focus', () => k.select()));
+// tombol atas-bawah: klik sekali, atau tahan untuk menambah cepat
+const geser = t => { const k = t.closest('.angka').querySelector('input'); k.value = Math.min(9999, Math.max(0, (Math.round(+k.value) || 0) + +t.dataset.d)); ubah(); };
+let tahan; const lepas = () => clearTimeout(tahan);
+$('#jumlah').addEventListener('pointerdown', e => {
+  const t = e.target.closest('[data-d]'); if (!t || e.button) return; let jeda = 420;
+  const ulang = () => { geser(t); jeda = Math.max(45, jeda * .8); tahan = setTimeout(ulang, jeda); };
+  lepas(); tahan = setTimeout(ulang, jeda);
+});
+for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) addEventListener(n, lepas);
+$('#jumlah').addEventListener('click', e => { const t = e.target.closest('[data-d]'); if (t) geser(t); });
+$('#jumlah').addEventListener('contextmenu', e => { if (e.target.closest('[data-d]')) e.preventDefault(); });
 $('#samakan').onclick = () => { const n = $('#nSama'); if (n.reportValidity()) { kolom.forEach(k => k.value = +n.value || 0); hitung(); } };
 $('#kosong').onclick = () => { kolom.forEach(k => k.value = 0); hitung(); };
 $('#mundur').onclick = () => { hal--; gambar(); }; $('#maju').onclick = () => { hal++; gambar(); };
-$('#unduh').onclick = async () => {
-  const b = $('#unduh'), h = hasil; h.format = $('#format').value;
+const menu = buka => { $('#menu').hidden = !buka; $('#unduh').setAttribute('aria-expanded', buka); };
+$('#unduh').onclick = () => { const buka = $('#menu').hidden; menu(buka); if (buka) $('#menu button').focus({ focusVisible: false }); };
+document.addEventListener('click', e => { if (!e.target.closest('.ekspor')) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#menu').hidden) { menu(false); $('#unduh').focus(); } });
+$('#menu').onclick = async e => {
+  const pilih = e.target.closest('button'); if (!pilih || !hasil) return; menu(false);
+  const b = $('#unduh'), h = { ...hasil, format: pilih.dataset.f };
   if (h.format === 'png' && h.lembar.length > MAKS_PNG) { $('#status').textContent = `PNG maksimal ${MAKS_PNG} lembar sekali unduh. Pakai format PDF atau kurangi jumlahnya.`; $('#status').className = 'salah'; return; }
   b.disabled = true; b.textContent = 'Menyiapkan…';
   try {
-    const nama = `stiker-jushiji-${h.nama}-${h.lembar.length}-lembar`, berkas = [];
+    const nama = `stiker-jushiji-${h.nama}-${h.lembar.length}-lembar-${h.format === 'png' ? 'PNG' : 'PDF-' + { lapis: 'berlapis', dua: 'dua-halaman', pisah: 'terpisah' }[h.format]}`, berkas = [];
     const daftar = { lapis: [['CETAK-berlapis', 'lengkap']], dua: [['CETAK-dua-halaman', 'dua']], pisah: [['CETAK-1-tinta-putih-K100', 'putih'], ['CETAK-2-warna-CMYK', 'warna'], ['CETAK-3-garis-potong', 'potong']], png: [['CETAK-garis-potong', 'potong']] }[h.format];
     for (const [f, mode] of [...daftar, ['contoh-hasil-JANGAN-DICETAK', 'pratinjau']]) berkas.push([`${nama}/${f}.pdf`, await buatPDF(DESAIN, h.lembar, h.W, h.H, `${nama} ${mode}`, mode, h.spot)]);
     if (h.format === 'png') for (let i = 0; i < h.lembar.length; i++) for (const [f, mode] of [['desain', 'desain'], ['tinta-putih', 'putih']]) { b.textContent = `Lembar ${i + 1} dari ${h.lembar.length}…`; berkas.push([`${nama}/CETAK-${f}-lembar-${i + 1}.png`, await buatPNG(DESAIN, h.lembar[i], h.W, h.H, 600, mode)]); }
@@ -111,6 +118,6 @@ $('#unduh').onclick = async () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(await buatZIP(berkas)); a.download = nama + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   catch (e) { console.error(e); $('#status').textContent = 'File cetak gagal dibuat. Coba perbarui browser kamu.'; $('#status').className = 'salah'; }
-  b.textContent = 'Unduh'; b.disabled = !hasil;
+  b.textContent = 'Unduh file cetak'; b.disabled = !hasil;
 };
 hitung();

@@ -8,7 +8,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="gaya.css?v=4">
+<link rel="stylesheet" href="gaya.css?v=5">
 </head>
 <body>
 <header><img src="logo.svg" alt="" width="40" height="40"><h1>Generator stiker Jushiji</h1></header>
@@ -18,12 +18,6 @@
     <h2>Jumlah stiker</h2>
     <table id="jumlah"></table>
     <div class="baris"><button type="button" id="samakan" class="kecil">Samakan semua</button><input id="nSama" type="number" min="0" max="9999" value="2" inputmode="numeric" aria-label="Jumlah untuk semua desain"><button type="button" id="kosong" class="kecil akhir">Kosongkan</button></div>
-  </section>
-  <section>
-    <h2>Percetakan</h2>
-    <label class="penuh">Cetak di mana<select id="tempat"></select></label>
-    <small class="bawah" id="infoTempat"></small>
-    <label class="penuh jeda">Nama warna tinta putih<input id="spot" type="text" value="White" maxlength="30" required pattern="[A-Za-z0-9 _\-]+" spellcheck="false"></label>
   </section>
   <section>
     <h2>Kertas</h2>
@@ -41,14 +35,14 @@
 <div id="hasil">
   <div class="atas">
     <p id="status" role="status" aria-live="polite"></p>
-    <div class="ekspor"><label for="format">Ekspor jadi</label><select id="format"></select><button id="unduh" disabled>Unduh</button></div>
+    <div class="ekspor"><button id="unduh" type="button" aria-expanded="false" aria-controls="menu" disabled>Unduh file cetak</button><div id="menu" hidden></div></div>
   </div>
   <div id="kanvas"></div>
   <nav id="halaman" hidden><button type="button" id="mundur" aria-label="Lembar sebelumnya">&#8592;</button><span id="no"></span><button type="button" id="maju" aria-label="Lembar berikutnya">&#8594;</button></nav>
   <div id="rinci"></div>
-  <p class="catatan">Warna di pratinjau hanya penanda varian. Hasil unduhan berisi file cetak sesuai format yang dipilih, contoh hasil, dan catatan untuk percetakan.</p>
+  <p class="catatan">Warna di pratinjau hanya penanda varian. Hasil unduhan berisi file cetak sesuai pilihanmu, contoh hasil, dan catatan untuk percetakan.</p>
 </div>
 </main>
-<script src="desain.js?v=4"></script><script src="pdf.js?v=4"></script><script src="png.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="desain.js?v=5"></script><script src="pdf.js?v=5"></script><script src="png.js?v=5"></script><script src="app.js?v=5"></script>
 </body>
 </html>
