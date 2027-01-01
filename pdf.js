@@ -60,11 +60,12 @@
   }
   // ZIP tanpa kompresi, isi PDF sudah terkompresi
   const TB = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n; });
+  root.crc32 = b => { let c = -1; for (const x of b) c = TB[(c ^ x) & 255] ^ c >>> 8; return ~c >>> 0; };
   async function buatZIP(berkas) {
     const isi = [], pusat = []; let pos = 0;
     const t = new Date(), jam = t.getHours() << 11 | t.getMinutes() << 5 | t.getSeconds() >> 1, tgl = t.getFullYear() - 1980 << 9 | t.getMonth() + 1 << 5 | t.getDate();
     for (const [nama, blob] of berkas) {
-      const b = new Uint8Array(await blob.arrayBuffer()), n = enc.encode(nama); let c = -1; for (const x of b) c = TB[(c ^ x) & 255] ^ c >>> 8; c = ~c >>> 0;
+      const b = new Uint8Array(await blob.arrayBuffer()), n = enc.encode(nama), c = crc32(b);
       const h = new DataView(new ArrayBuffer(30)); [[0, 0x04034b50, 4], [4, 20, 2], [6, 2048, 2], [8, 0, 2], [10, jam, 2], [12, tgl, 2], [14, c, 4], [18, b.length, 4], [22, b.length, 4], [26, n.length, 2], [28, 0, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
       const p = new DataView(new ArrayBuffer(46)); p.setUint32(0, 0x02014b50, true); p.setUint16(4, 20, true); new Uint8Array(p.buffer).set(new Uint8Array(h.buffer, 4, 26), 6); p.setUint32(42, pos, true);
       isi.push(h.buffer, n, b); pusat.push(p.buffer, n); pos += 30 + n.length + b.length;

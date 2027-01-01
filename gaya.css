@@ -41,5 +41,6 @@ nav{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:1
 #rinci th,#rinci td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--garis);font-weight:500}#rinci th:first-child{text-align:left}
 #rinci thead th{color:var(--redup);font-size:14px}#rinci em{font-style:normal;color:var(--laut2);font-size:14px;white-space:nowrap}
 .catatan{max-width:620px;margin:16px auto 0;font-size:14px;color:var(--redup)}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:0 14px 30px}header{padding:14px}form{padding:0 16px}.atas{flex-wrap:wrap;gap:12px}#unduh{width:100%}#kanvas svg{width:100%!important}}
+.ekspor{display:flex;gap:10px;align-items:center}.ekspor label{white-space:nowrap}.ekspor select{width:290px;height:48px}
+@media(max-width:900px){.ekspor{flex-wrap:wrap;width:100%}.ekspor label{width:100%}.ekspor select{width:100%}main{grid-template-columns:minmax(0,1fr);padding:0 14px 30px}header{padding:14px}form{padding:0 16px}.atas{flex-direction:column;align-items:stretch;gap:12px}#unduh{width:100%}#kanvas svg{width:100%!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
